@@ -35,3 +35,29 @@ jobs:
           build-mode: manual
       - run: ./gradlew assembleDebug
       - uses: github/codeql-action/analyze@v4
+  tv:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: KinoHub-TV-debug
+          path: app/build/outputs/apk/debug/
+      - name: Allow runner to use KVM
+        run: sudo chmod a+rw /dev/kvm
+      - name: Select an available TV image
+        id: image
+        shell: bash
+        run: |
+          sdkmanager --list > "$RUNNER_TEMP/sdk-packages.txt"
+          target=$(awk -F'|' '$1 ~ /^ *system-images;android-34;(android-tv|google-tv);x86_64 *$/ {split($1,p,";"); print p[3]; exit}' "$RUNNER_TEMP/sdk-packages.txt")
+          test -n "$target" || { echo "::error::TV API 34 image unavailable"; exit 1; }
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: ${{ steps.image.outputs.target }}
+          script: bash tests/tv-smoke.sh
