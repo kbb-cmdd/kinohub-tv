@@ -5,3 +5,5 @@
 Для сборки нужны JDK 17, Android SDK Platform 37.1 и доступ к репозиториям Gradle, Google и Maven Central. Из корня проекта выполните `./gradlew lintDebug testDebugUnitTest assembleDebug`. В Windows используйте gradlew.bat. Установите сборку командой `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Откройте KinoHub TV через меню приложений телевизора.
 
 Ожидаемые проверки первого PR — старт без сети, переход в сведения и возврат с пульта, сохранение экрана при пересоздании Activity. Для приёмки требуется запуск на Android TV 14. Локально проверены XML и файлы Gradle Wrapper, запуск сборки остановился на скачивании Gradle. Подбор версий пока предварительный. Источники и критерии приёмки приведены в PLAN.md и docs/SOURCES.md.
+
+Для совместимости с анализатором CodeQL выбран Kotlin 2.4.21. При проверке с Kotlin 2.5.0 анализатор вернул ограничение версии ниже 2.4.30.

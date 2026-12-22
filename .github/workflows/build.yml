@@ -51,7 +51,7 @@ jobs:
         id: image
         shell: bash
         run: |
-          sdkmanager --list > "$RUNNER_TEMP/sdk-packages.txt"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --list > "$RUNNER_TEMP/sdk-packages.txt"
           target=$(awk -F'|' '$1 ~ /^ *system-images;android-34;(android-tv|google-tv);x86_64 *$/ {split($1,p,";"); print p[3]; exit}' "$RUNNER_TEMP/sdk-packages.txt")
           test -n "$target" || { echo "::error::TV API 34 image unavailable"; exit 1; }
           echo "target=$target" >> "$GITHUB_OUTPUT"
